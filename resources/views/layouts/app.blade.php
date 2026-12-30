@@ -30,10 +30,7 @@
             --bs-link-hover-color: #E65C00;
         }
 
-        html, body {
-            height: 100%;
-        }
-
+        
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--brand-bg);
@@ -61,6 +58,7 @@
             background: #FFFFFF;
             border-bottom: 1px solid rgba(255, 106, 0, 0.12);
             box-shadow: 0 2px 12px rgba(255, 106, 0, 0.06);
+            z-index: 1030;
         }
         .navbar-brand {
             display: flex;
@@ -247,6 +245,59 @@
         .navbar-custom .nav-link:hover::after {
             transform: scaleX(1);
         }
+
+        
+        .navbar-custom .nav-link {
+            position: relative;
+            font-weight: 500;
+        }
+        .navbar-custom .nav-link::after {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            right: 0.5rem;
+            bottom: 2px;
+            height: 2.5px;
+            background: #FF6A00;
+            transform: scaleX(0);
+            transition: transform 0.2s ease;
+            border-radius: 2px;
+        }
+        .navbar-custom .nav-link:hover::after,
+        .navbar-custom .nav-link.active::after {
+            transform: scaleX(1);
+        }
+        .navbar-custom .nav-link.active {
+            color: #FF6A00 !important;
+            font-weight: 700 !important;
+        }
+
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .password-input {
+            padding-right: 64px !important;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #FF6A00;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            z-index: 10;
+        }
+        .password-toggle:hover {
+            background: #FFF4E8;
+        }
     </style>
     @stack('styles')
 </head>
@@ -262,44 +313,80 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="nav">
+                {{-- Main section links --}}
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('home') }}#services">Services</a>
+                        <a class="nav-link nav-section-link {{ request()->routeIs('home') ? 'active' : '' }}"
+                        id="nav-home" href="{{ route('home') }}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('home') }}#gallery">Gallery</a>
+                        <a class="nav-link nav-section-link" data-section="services"
+                        href="{{ route('home') }}#services">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('home') }}#about">About Us</a>
+                        <a class="nav-link nav-section-link" data-section="gallery"
+                        href="{{ route('home') }}#gallery">Gallery</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('home') }}#contact">Contact</a>
+                        <a class="nav-link nav-section-link" data-section="about"
+                        href="{{ route('home') }}#about">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-section-link" data-section="contact"
+                        href="{{ route('home') }}#contact">Contact</a>
                     </li>
                 </ul>
 
                 {{-- Auth / Role links --}}
                 <ul class="navbar-nav align-items-lg-center gap-1">
                     @guest
-                        <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Login</a></li>
-                        <li class="nav-item"><a class="btn btn-primary btn-sm px-3 ms-2" href="{{ route('register') }}">Register</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}"
+                            href="{{ route('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary btn-sm px-3 ms-2" href="{{ route('register') }}">Register</a>
+                        </li>
                     @else
                         @if(auth()->user()->isSeeker())
-                            <li class="nav-item"><a class="nav-link" href="{{ route('seeker.visits') }}">My Visits</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{ route('seeker.saved') }}">Saved</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('seeker.visits') ? 'active' : '' }}"
+                                href="{{ route('seeker.visits') }}">My Visits</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('seeker.saved') ? 'active' : '' }}"
+                                href="{{ route('seeker.saved') }}">Saved</a>
+                            </li>
                         @endif
+
                         @if(auth()->user()->isOwner())
-                            <li class="nav-item"><a class="nav-link" href="{{ route('owner.listings.index') }}">My Listings</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{{ route('owner.requests') }}">Requests</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('owner.listings.*') ? 'active' : '' }}"
+                                href="{{ route('owner.listings.index') }}">My Listings</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('owner.requests*') ? 'active' : '' }}"
+                                href="{{ route('owner.requests') }}">Requests</a>
+                            </li>
                         @endif
+
                         @if(auth()->user()->isAdmin())
-                            <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">Admin</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}"
+                                href="{{ route('admin.dashboard') }}">🛡️ Admin Panel</a>
+                            </li>
                         @endif
+
                         <li class="nav-item dropdown ms-2">
-                            <a class="nav-link dropdown-toggle fw-semibold" data-bs-toggle="dropdown" href="#">
+                            <a class="nav-link dropdown-toggle fw-semibold {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+                            data-bs-toggle="dropdown" href="#">
                                 {{ auth()->user()->name }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius:12px;">
-                                <li><a class="dropdown-item" href="{{ route('profile.edit') }}">Profile</a></li>
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('profile.*') ? 'fw-bold text-primary' : '' }}"
+                                    href="{{ route('profile.edit') }}">Profile</a>
+                                </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="POST" action="{{ route('logout') }}">
@@ -343,6 +430,56 @@
         </div>
     </footer>
 
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+
+        (function () {
+            const sectionLinks = document.querySelectorAll('.nav-section-link');
+            const homeLink = document.getElementById('nav-home');
+
+            function highlightByHash() {
+                if (window.location.pathname !== '/' && window.location.pathname !== '/index.php') return;
+
+                const hash = window.location.hash.replace('#', '');
+                if (!hash) {
+                    if (homeLink) {
+                        sectionLinks.forEach(l => l.classList.remove('active'));
+                        homeLink.classList.add('active');
+                    }
+                    return;
+                }
+
+                sectionLinks.forEach(link => {
+                    if (link.dataset.section === hash) {
+                        sectionLinks.forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            sectionLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    sectionLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            window.addEventListener('hashchange', highlightByHash);
+            document.addEventListener('DOMContentLoaded', highlightByHash);
+            highlightByHash();
+        })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     @stack('scripts')

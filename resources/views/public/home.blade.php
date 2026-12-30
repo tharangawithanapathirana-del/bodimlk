@@ -84,18 +84,26 @@
 
     <div class="row g-4">
         @foreach($services as $s)
+            @php $hasImg = file_exists(public_path($s['img'])); @endphp
             <div class="col-md-6 col-lg-3">
-                <div class="card h-100 text-center overflow-hidden" style="transition:all .2s;">
+                <div class="card h-100 text-center service-card">
                     {{-- Service Photo --}}
-                    @if(file_exists(public_path($s['img'])))
-                        <img src="{{ asset($s['img']) }}" alt="{{ $s['title'] }}"
-                             style="height:170px;object-fit:cover;width:100%;">
-                    @else
-                        <div class="d-flex align-items-center justify-content-center"
-                             style="height:170px;background:linear-gradient(135deg,#FFF4E8,#FFE082);color:#FF6A00;font-size:2.5rem;">
-                            {{ $s['icon'] }}
-                        </div>
-                    @endif
+                    <div class="service-img-wrap"
+                         @if($hasImg)
+                             onclick="openImageModal('{{ asset($s['img']) }}', '{{ addslashes($s['title']) }}', '{{ addslashes($s['desc']) }}')"
+                         @endif
+                         title="{{ $hasImg ? 'Click to view full image' : '' }}">
+                        @if($hasImg)
+                            <img src="{{ asset($s['img']) }}" alt="{{ $s['title'] }}">
+                            <span class="zoom-hint">🔍 View</span>
+                        @else
+                            <div class="d-flex align-items-center justify-content-center w-100 h-100"
+                                 style="background:linear-gradient(135deg,#FFF4E8,#FFE082);color:#FF6A00;font-size:2.5rem;">
+                                {{ $s['icon'] }}
+                            </div>
+                        @endif
+                    </div>
+
                     <div class="card-body">
                         <div class="mb-2" style="font-size:1.6rem;">{{ $s['icon'] }}</div>
                         <h5 class="fw-bold mb-2">{{ $s['title'] }}</h5>
@@ -107,8 +115,8 @@
     </div>
 </section>
 
-{{-- GALLERY SECTION --}}
-<section id="gallery" class="py-5 rounded-4" style="background:#FFFFFF; border:1px solid rgba(255,106,0,0.10);">
+{{-- ================= GALLERY SECTION (Owl Carousel) ================= --}}
+<section id="gallery" class="py-5 rounded-4" style="background:#FFFFFF; border:1px solid rgba(255,106,0,0.12);">
     <div class="container">
         <div class="text-center mb-4">
             <span class="badge mb-2" style="background:#FFF4E8;color:#E65C00;font-weight:600;">Gallery</span>
@@ -130,13 +138,17 @@
 
         <div class="owl-carousel gallery-carousel owl-theme">
             @foreach($gallery as $i => $g)
+                @php $hasImg = file_exists(public_path($g['img'])); @endphp
                 <div class="item">
-                    <div class="gallery-card position-relative overflow-hidden rounded-4 shadow-sm">
-                        @if(file_exists(public_path($g['img'])))
-                            <img src="{{ asset($g['img']) }}" alt="{{ $g['caption'] }}"
-                                 class="w-100" style="height:240px;object-fit:cover;">
+                    <div class="gallery-card position-relative overflow-hidden rounded-4 shadow-sm service-card">
+                        @if($hasImg)
+                            <div class="service-img-wrap" style="height:240px;"
+                                 onclick="openImageModal('{{ asset($g['img']) }}', '{{ addslashes($g['caption']) }}', 'Verified listing photo')"
+                                 title="Click to view full image">
+                                <img src="{{ asset($g['img']) }}" alt="{{ $g['caption'] }}">
+                                <span class="zoom-hint">🔍 View</span>
+                            </div>
                         @else
-                            {{-- Placeholder before photo is added --}}
                             <div class="d-flex flex-column align-items-center justify-content-center"
                                  style="height:240px;background:linear-gradient(135deg,#FFF4E8,#FFD54F);color:#E65C00;">
                                 <span style="font-size:2.2rem;">📷</span>
@@ -145,7 +157,7 @@
                             </div>
                         @endif
                         <div class="gallery-caption p-2 text-center fw-semibold small"
-                             style="background:#FFF9F2;color:#E65C00;">
+                             style="background:#FFF9F2;color:#E65C00;border-top:2px solid #FFE082;">
                             {{ $g['caption'] }}
                         </div>
                     </div>
@@ -303,6 +315,23 @@
     </div>
 </section>
 
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0" style="background:#FFF4E8;">
+                <h5 class="modal-title fw-bold" id="imageModalTitle" style="color:#E65C00;"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-3" style="background:#FFF9F2;">
+                <img id="imageModalSrc" src="" alt=""
+                     class="img-fluid rounded-3 shadow-sm"
+                     style="max-height: 72vh; width: auto; max-width: 100%; object-fit: contain;">
+                <p id="imageModalDesc" class="text-muted mt-3 mb-0 small"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 {{-- ================= OWL CAROUSEL CSS & JS ================= --}}
@@ -310,6 +339,61 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
 <style>
+    /* Card outline + hover */
+    .service-card {
+        border: 2px solid #FFB74D !important;
+        border-radius: 18px !important;
+        box-shadow: 0 6px 18px rgba(255, 106, 0, 0.10);
+        transition: all 0.25s ease;
+        overflow: hidden;
+    }
+    .service-card:hover {
+        border-color: #FF6A00 !important;
+        transform: translateY(-5px);
+        box-shadow: 0 14px 30px rgba(255, 106, 0, 0.18);
+    }
+
+    /* Image wrapper */
+    .service-img-wrap {
+        position: relative;
+        height: 185px;
+        width: 100%;
+        overflow: hidden;
+        border-bottom: 3px solid #FFC107;
+        cursor: pointer;
+        background: #FFF4E8;
+    }
+    .service-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center; /* Screenshots වල උඩ කොටස පැහැදිලිව පෙන්නයි */
+        transition: transform 0.35s ease;
+    }
+    .service-img-wrap:hover img {
+        transform: scale(1.06);
+    }
+
+    /* "View" badge on hover */
+    .zoom-hint {
+        position: absolute;
+        bottom: 8px;
+        right: 10px;
+        background: rgba(255, 106, 0, 0.92);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 999px;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+    }
+    .service-img-wrap:hover .zoom-hint {
+        opacity: 1;
+    }
+
+    /* Owl Carousel custom buttons */
     .gallery-carousel .owl-nav button {
         position: absolute;
         top: 40%;
@@ -326,10 +410,7 @@
     }
     .gallery-carousel .owl-nav .owl-prev { left: -14px; }
     .gallery-carousel .owl-nav .owl-next { right: -14px; }
-    .gallery-carousel .owl-dots {
-        margin-top: 14px;
-        text-align: center;
-    }
+    .gallery-carousel .owl-dots { margin-top: 14px; text-align: center; }
     .gallery-carousel .owl-dot span {
         background: #FFD54F !important;
         width: 10px !important;
@@ -344,6 +425,13 @@
         .gallery-carousel .owl-nav .owl-prev { left: 4px; }
         .gallery-carousel .owl-nav .owl-next { right: 4px; }
     }
+
+    /* Image Preview Modal */
+    #imageModal .modal-content {
+        border-radius: 18px;
+        border: 2px solid #FFB74D;
+        overflow: hidden;
+    }
 </style>
 @endpush
 
@@ -351,6 +439,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
 <script>
+    // 1. Owl Carousel initialize
     $(document).ready(function(){
         $('.gallery-carousel').owlCarousel({
             loop: true,
@@ -369,5 +458,21 @@
             }
         });
     });
+
+    // 2. Image Modal function (තනියම script block එකේ — nested script නෑ)
+    function openImageModal(src, title, desc) {
+        const modalEl = document.getElementById('imageModal');
+        if (!modalEl) return;
+
+        document.getElementById('imageModalSrc').src = src;
+        document.getElementById('imageModalTitle').textContent = title || '';
+        document.getElementById('imageModalDesc').textContent = desc || '';
+
+        let modal = bootstrap.Modal.getInstance(modalEl);
+        if (!modal) {
+            modal = new bootstrap.Modal(modalEl);
+        }
+        modal.show();
+    }
 </script>
 @endpush

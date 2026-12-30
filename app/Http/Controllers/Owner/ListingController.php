@@ -12,7 +12,12 @@ class ListingController extends Controller
 {
     public function index()
     {
-        $listings = auth()->user()->listings()->latest()->paginate(10);
+        $listings = auth()->user()
+            ->listings()
+            ->with('photos', 'reviews')
+            ->latest()
+            ->paginate(10);
+
         return view('owner.listings.index', compact('listings'));
     }
 
@@ -36,7 +41,7 @@ class ListingController extends Controller
 
     public function show(Listing $listing)
     {
-        abort(404); // resource default — අපිට වෙනම show page ඕන නෑ
+        abort(404); 
     }
 
     public function edit(Listing $listing)
@@ -49,7 +54,7 @@ class ListingController extends Controller
     {
         $this->authorizeOwner($listing);
         $data = $this->validated($request);
-        $data['status'] = 'pending'; // FR-15: edit කළාම ආයෙත් pending
+        $data['status'] = 'pending'; 
 
         $listing->update($data);
         $this->handlePhotos($request, $listing);
