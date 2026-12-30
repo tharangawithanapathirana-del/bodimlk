@@ -1,58 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🏠 BodimLK — Smart Boarding Place Finder for Sri Lanka
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**BodimLK** is a web-based platform that helps students and workers in Sri Lanka find, compare, and request boarding places (*bodim*) online. Users can search by their campus or workplace and view admin-verified listings sorted by straight-line distance on a list or map.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 Problem Statement
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Finding a boarding place near a campus or workplace usually means walking around, asking friends, or scrolling through scattered social media posts. Prices, facilities, and distances are hard to compare, and many listings are outdated.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**BodimLK** solves this by offering a centralized, verified, and distance-aware search experience.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ✨ Key Features
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 👤 Guest / Public
+- Search boarding places by **campus or workplace** or town
+- Filter by **monthly rent, gender, room type, meals, Wi-Fi, and attached bathroom**
+- Sort results by **distance, rent, or rating**
+- Toggle between **List view** and **Interactive Map view** (Leaflet + OpenStreetMap)
+- View detailed listing pages with photo carousel, rent, key money, facilities, rules, location, and availability
+- Contact owner phone number visible **only to logged-in users** (privacy)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 🎓 Seeker
+- Register and log in as a Seeker
+- **Save listings** and **compare up to 3 side by side**
+- Send **visit requests** with a chosen date and message
+- Track visit request status (*Pending / Accepted / Rejected*)
+- Write a **1–5 star review** only after an **accepted visit**
 
-## Agentic Development
+### 🏠 Owner
+- Register and log in as an Owner
+- Add, edit, and delete listings with **up to 8 photos** and a **map pin**
+- Set **free places**; listings with zero places are marked **Full**
+- Accept or reject incoming visit requests
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 🛡️ Admin
+- Dashboard with counts of **users, listings, pending approvals, visit requests, and reports**
+- Approve or reject **new/edited listings** (new listings stay hidden until approved)
+- Suspend or reactivate user accounts
+- Resolve reported listings (dismiss report or remove listing)
+
+### 📱 Extra Frontend Features
+- Fully responsive mobile-first design (works from 360px width)
+- Custom brand theme (Orange `#FF6A00`, Yellow `#FFC107`, White)
+- Home page with Hero Search, Services, Gallery (Owl Carousel), About Us, and Contact sections
+- Image preview modal for service/gallery photos
+- Show/Hide password toggle on Login, Register, and Profile pages
+- Active navbar highlighting
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | HTML5, CSS3, JavaScript, Bootstrap 5, Owl Carousel |
+| **Backend** | PHP 8.3, Laravel 13 |
+| **Database** | MySQL |
+| **Maps** | Leaflet.js + OpenStreetMap |
+| **Auth** | Laravel Breeze (Blade) |
+| **Assets** | Vite |
+| **Local Dev** | Laragon (Apache/MySQL/PHP), HeidiSQL, Cmder |
+| **Version Control** | Git + GitHub |
+
+---
+
+## 🗄️ Database Schema
+
+The system uses 8 main tables built around `listings`:
+
+- `users` — id, name, email, phone, password, role (`seeker`, `owner`, `admin`), status (`active`, `suspended`)
+- `listings` — id, user_id (owner), title, description, rent, key_money, room_type, gender, facilities (JSON), rules, latitude, longitude, free_places, status (`pending`, `approved`, `rejected`)
+- `listing_photos` — id, listing_id, path
+- `places` — id, name, town, latitude, longitude (campuses & workplaces for distance search)
+- `visit_requests` — id, user_id, listing_id, visit_date, message, status (`pending`, `accepted`, `rejected`)
+- `reviews` — id, user_id, listing_id, rating (1–5), comment
+- `reports` — id, user_id, listing_id, reason, status (`open`, `resolved`)
+- `saved_listings` — pivot table (`user_id`, `listing_id`)
+
+---
+
+## 🚀 Installation & Setup (Local)
+
+### Prerequisites
+- PHP >= 8.2
+- Composer 2.x
+- MySQL (via Laragon / XAMPP)
+- Node.js & NPM
+
+### Steps
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clone the repository
+git clone https://github.com/tharangawithanapathirana-del/bodimlk.git
+cd bodimlk
 
-php artisan boost:install
-```
+# 2. Install PHP dependencies
+composer install
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+# 3. Install frontend dependencies
+npm install
 
-## Contributing
+# 4. Copy environment file and generate app key
+cp .env.example .env
+php artisan key:generate
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 5. Configure database in .env
+# Create a MySQL database named `bodimlk`
+# Then update .env:
+# DB_CONNECTION=mysql
+# DB_DATABASE=bodimlk
+# DB_USERNAME=root
+# DB_PASSWORD=
 
-## Code of Conduct
+# 6. Run migrations and seeders
+php artisan migrate:fresh --seed
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 7. Link storage for uploaded photos
+php artisan storage:link
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# 8. Start the servers (use two terminals)
+npm run dev          # Terminal 1 — Vite
+php artisan serve    # Terminal 2 — Laravel (http://localhost:8000)
