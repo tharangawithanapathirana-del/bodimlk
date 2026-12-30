@@ -12,6 +12,9 @@ use App\Http\Controllers\Owner\IncomingRequestController;
 use App\Http\Controllers\Seeker\SavedController;
 use App\Http\Controllers\Seeker\ReviewController;
 use App\Http\Controllers\Seeker\ReportController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 
 // Public
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -34,12 +37,22 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::resource('listings', OwnerListingController::class);
 });
 
-// Admin (FR-15)
+// Admin (FR-15, FR-16, FR-17)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [ApprovalController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Approvals
     Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals');
     Route::post('/listings/{listing}/approve', [ApprovalController::class, 'approve'])->name('approve');
     Route::post('/listings/{listing}/reject', [ApprovalController::class, 'reject'])->name('reject');
+
+    // Users (FR-16)
+    Route::get('/users', [UserController::class, 'index'])->name('users');
+    Route::patch('/users/{user}/toggle', [UserController::class, 'toggle'])->name('users.toggle');
+
+    // Reports (FR-16)
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports');
+    Route::patch('/reports/{report}/{action}', [AdminReportController::class, 'resolve'])->name('reports.resolve');
 });
 
 // Seeker pages

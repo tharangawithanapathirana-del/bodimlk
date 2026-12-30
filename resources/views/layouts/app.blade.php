@@ -45,7 +45,7 @@
                             <li class="nav-item"><a class="nav-link" href="{{ route('owner.listings.index') }}">My Listings</a></li>
                         @endif
                         @if(auth()->user()->isAdmin())
-                            <li class="nav-item"><a class="nav-link" href="{{ route('admin.approvals') }}">Admin</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ route('admin.dashboard') }}">Admin</a></li>
                         @endif
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">
