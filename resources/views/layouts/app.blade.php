@@ -36,7 +36,12 @@
                         <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Login</a></li>
                         <li class="nav-item"><a class="btn btn-primary btn-sm ms-2" href="{{ route('register') }}">Register</a></li>
                     @else
+                        @if(auth()->user()->isSeeker())
+                            <li class="nav-item"><a class="nav-link" href="{{ route('seeker.visits') }}">My Visits</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ route('seeker.saved') }}">Saved</a></li>
+                        @endif
                         @if(auth()->user()->isOwner())
+                            <li class="nav-item"><a class="nav-link" href="{{ route('owner.requests') }}">Requests</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{ route('owner.listings.index') }}">My Listings</a></li>
                         @endif
                         @if(auth()->user()->isAdmin())

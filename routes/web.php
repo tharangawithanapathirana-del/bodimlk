@@ -7,6 +7,11 @@ use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\ListingController;
+use App\Http\Controllers\Seeker\VisitRequestController;
+use App\Http\Controllers\Owner\IncomingRequestController;
+use App\Http\Controllers\Seeker\SavedController;
+use App\Http\Controllers\Seeker\ReviewController;
+use App\Http\Controllers\Seeker\ReportController;
 
 // Public
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -35,6 +40,26 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals');
     Route::post('/listings/{listing}/approve', [ApprovalController::class, 'approve'])->name('approve');
     Route::post('/listings/{listing}/reject', [ApprovalController::class, 'reject'])->name('reject');
+});
+
+// Seeker pages
+Route::middleware(['auth', 'role:seeker'])->prefix('seeker')->name('seeker.')->group(function () {
+    Route::get('/visit-requests', [VisitRequestController::class, 'index'])->name('visits');
+    Route::get('/saved', [SavedController::class, 'index'])->name('saved');
+});
+
+// Logged-in users 
+Route::middleware('auth')->group(function () {
+    Route::post('/listings/{listing}/visits', [VisitRequestController::class, 'store'])->name('visits.store');
+    Route::post('/listings/{listing}/saved', [SavedController::class, 'toggle'])->name('saved.toggle');
+    Route::post('/listings/{listing}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::post('/listings/{listing}/reports', [ReportController::class, 'store'])->name('reports.store');
+});
+
+// Owner — incoming requests
+Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
+    Route::get('/requests', [IncomingRequestController::class, 'index'])->name('requests');
+    Route::patch('/requests/{visitRequest}/{action}', [IncomingRequestController::class, 'update'])->name('requests.update');
 });
 
 require __DIR__.'/auth.php';
