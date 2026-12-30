@@ -4,9 +4,6 @@ namespace App\Services;
 
 class DistanceService
 {
-    /**
-     * Haversine — straight-line distance in km (SRS 2.3)
-     */
     public static function km(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
         $earthRadius = 6371;

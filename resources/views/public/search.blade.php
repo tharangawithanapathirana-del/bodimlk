@@ -80,7 +80,7 @@
         <div id="view-list">
             @forelse($listings as $listing)
                 <a href="{{ route('listings.show', $listing) }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm mb-3">
+                    <div class="card shadow-sm mb-3 listing-card" style="overflow:hidden; transition:all .2s;">
                         <div class="row g-0">
                             <div class="col-md-4">
                                 @if($listing->photos->first())
@@ -105,11 +105,11 @@
                                             @if($selectedPlace) from {{ $selectedPlace->name }} @endif
                                         @endif
                                     </p>
-                                    <p class="mb-1"><strong>Rs {{ number_format($listing->rent) }}/mo</strong></p>
+                                    <p class="mb-1"><strong class="price-tag">Rs {{ number_format($listing->rent) }}/mo</strong></p>
                                     <p class="mb-1 small text-muted">
                                         {{ ucfirst($listing->room_type) }} ·
                                         {{ ucfirst($listing->gender) }} ·
-                                        ★ {{ $listing->averageRating() }}
+                                        <span class="rating-star">★</span> {{ $listing->averageRating() }}
                                     </p>
                                     <p class="mb-0 small">
                                         @if($listing->facilities['meals'] ?? false) 🍽 @endif

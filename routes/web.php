@@ -20,12 +20,23 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
+Route::post('/contact', function (\Illuminate\Http\Request $request) {
+    $request->validate([
+        'name' => 'required|string|max:100',
+        'email' => 'required|email|max:150',
+        'subject' => 'required|string|max:150',
+        'message' => 'required|string|max:2000',
+    ]);
+
+    
+    return back()->with('contact_success', 'Thanks! Your message has been received.');
+})->name('contact.send');
 
 // Auth (Breeze default)
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    return redirect()->route('home');
+})->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

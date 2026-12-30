@@ -39,8 +39,7 @@
                 @if($listing->key_money)
                     <p class="text-muted small">Key money: Rs {{ number_format($listing->key_money) }}</p>
                 @endif
-                <p>★ {{ $listing->averageRating() }} ({{ $listing->reviews->count() }} reviews)</p>
-
+                <p><span class="rating-star">★</span> {{ $listing->averageRating() }} ({{ $listing->reviews->count() }} reviews)</p>
                 <hr>
                 <p>{{ $listing->description }}</p>
 
@@ -61,7 +60,7 @@
                 <h6>Contact</h6>
                 @auth
                     <p>Owner: <strong>{{ $listing->owner->name }}</strong></p>
-                    <a href="tel:{{ $listing->owner->phone }}" class="btn btn-outline-primary">
+                    <a href="tel:{{ $listing->owner->phone }}" class="btn btn-primary">
                         📞 {{ $listing->owner->phone }}
                     </a>
                 @else
