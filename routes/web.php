@@ -5,12 +5,13 @@ use App\Http\Controllers\Owner\ListingController as OwnerListingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\HomeController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Public\SearchController;
+use App\Http\Controllers\Public\ListingController;
 
 // Public
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/search', function () {
-    return 'Search page coming soon...';
-})->name('search');
+Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
 
 // Auth (Breeze default)
 Route::middleware('auth')->group(function () {
